@@ -1,711 +1,292 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lapodss</title>
-
-    <style>
-        :root {
-            --bg: #0b0b10;
-            --card: #141420;
-            --roxo: #a855f7;
-            --roxo2: #7c3aed;
-            --texto: #ffffff;
-            --cinza: #aaaaaa;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            background: var(--bg);
-            color: var(--texto);
-        }
-
-        #ageModal, #cartModal {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.95);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 99999;
-        }
-
-        #cartModal {
-            background: rgba(0, 0, 0, 0.85);
-            display: none;
-        }
-
-        .modal-box {
-            background: #161623;
-            padding: 30px;
-            border-radius: 20px;
-            max-width: 450px;
-            width: 95%;
-            text-align: center;
-            border: 1px solid #2c2c40;
-            max-height: 85vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .modal-box h2 {
-            color: var(--roxo);
-            margin-bottom: 15px;
-            font-size: 24px;
-        }
-
-        .modal-box p {
-            margin-bottom: 25px;
-            color: #ccc;
-            font-size: 16px;
-            line-height: 1.4;
-        }
-
-        /* Lista interna do carrinho */
-        .cart-items-container {
-            overflow-y: auto;
-            flex-grow: 1;
-            margin-bottom: 20px;
-            text-align: left;
-            padding-right: 5px;
-        }
-
-        .cart-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #202030;
-            padding: 12px;
-            border-radius: 10px;
-            margin-bottom: 10px;
-            border: 1px solid #2c2c40;
-        }
-
-        .cart-item-info h4 {
-            font-size: 14px;
-            color: #fff;
-        }
-
-        .cart-item-info p {
-            font-size: 12px;
-            color: var(--cinza);
-            margin: 2px 0 0 0;
-        }
-
-        .cart-item-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .btn-qty {
-            background: #3a3a50;
-            color: white;
-            border: none;
-            width: 28px;
-            height: 28px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        .btn-remove {
-            background: #ef4444 !important;
-            color: white;
-            border: none;
-            padding: 6px 10px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 12px;
-        }
-
-        .cart-total {
-            font-size: 18px;
-            font-weight: bold;
-            color: #fff;
-            margin-bottom: 15px;
-            display: flex;
-            justify-content: space-between;
-            border-top: 1px solid #2c2c40;
-            padding-top: 15px;
-        }
-
-        .modal-box button {
-            padding: 14px 20px;
-            border: none;
-            border-radius: 12px;
-            cursor: pointer;
-            margin: 6px 0;
-            font-weight: bold;
-            font-size: 16px;
-            width: 100%;
-            display: block;
-            transition: opacity 0.2s;
-        }
-
-        .modal-box button:active {
-            opacity: 0.8;
-        }
-
-        .btn-sim, .btn-whats {
-            background: var(--roxo);
-            color: white;
-        }
-
-        .btn-whats {
-            background: #25d366;
-        }
-
-        .btn-nao, .btn-fechar {
-            background: #2a2a35;
-            color: white;
-        }
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px 30px;
-            background: #101018;
-            border-bottom: 1px solid #222;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .logo-box {
-            width: 45px;
-            height: 45px;
-            background-image: url('https://busy-coral-xb2aiqny.edgeone.app/0E5C0495-FC0F-4FA3-AA1A-9EC317BE92C0.png');
-            background-size: contain;
-            background-position: center;
-            background-repeat: no-repeat;
-            border-radius: 8px;
-            box-shadow: 0 0 15px rgba(168, 85, 247, 0.4);
-        }
-
-        nav {
-            display: flex;
-            gap: 20px;
-        }
-
-        nav a {
-            text-decoration: none;
-            color: white;
-        }
-
-        .hero {
-            padding: 80px 20px;
-            text-align: center;
-            background: radial-gradient(circle, #1a1a2c, #0b0b10);
-        }
-
-        .hero h1 {
-            font-size: 3rem;
-            color: var(--roxo);
-            margin-bottom: 15px;
-        }
-
-        .hero p {
-            color: #ccc;
-            margin-bottom: 20px;
-        }
-
-        .hero button {
-            padding: 12px 25px;
-            background: var(--roxo);
-            border: none;
-            border-radius: 10px;
-            color: white;
-            cursor: pointer;
-            font-weight: bold;
-            width: auto;
-        }
-
-        .search {
-            margin-top: 25px;
-        }
-
-        .search input {
-            width: 90%;
-            max-width: 450px;
-            padding: 12px;
-            border: 1px solid #333;
-            border-radius: 10px;
-            background: #161623;
-            color: white;
-            outline: none;
-        }
-
-        section {
-            padding: 50px 20px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .titulo {
-            text-align: center;
-            margin-bottom: 30px;
-            color: var(--roxo);
-        }
-
-        .produtos {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 20px;
-        }
-
-        .card {
-            background: var(--card);
-            border-radius: 15px;
-            overflow: hidden;
-            border: 1px solid #222;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .card img {
-            width: 100%;
-            height: 220px;
-            object-fit: cover;
-            background-color: #1a1a2e;
-        }
-
-        .card-content {
-            padding: 15px;
-            display: flex;
-            flex-direction: column;
-            flex-grow: 1;
-        }
-
-        .card-content h3 {
-            font-size: 1.1rem;
-            margin-bottom: 5px;
-        }
-
-        .preco {
-            color: var(--roxo);
-            font-size: 1.2rem;
-            margin: 10px 0;
-            font-weight: bold;
-        }
-
-        select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #333;
-            border-radius: 8px;
-            margin-bottom: 12px;
-            background: #202030;
-            color: white;
-            outline: none;
-        }
-
-        .btn-acao {
-            width: 100%;
-            padding: 12px;
-            border: none;
-            border-radius: 10px;
-            background: var(--roxo2);
-            color: white;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        .carrinho {
-            position: fixed;
-            right: 20px;
-            bottom: 20px;
-            background: var(--roxo);
-            padding: 15px 20px;
-            border-radius: 12px;
-            cursor: pointer;
-            box-shadow: 0 0 20px rgba(168, 85, 247, 0.6);
-            z-index: 999;
-            font-weight: bold;
-        }
-
-        footer {
-            padding: 30px;
-            text-align: center;
-            color: #888;
-            border-top: 1px solid #222;
-        }
-
-        @media(max-width:768px){
-            header {
-                flex-direction: column;
-                gap: 15px;
-                padding: 15px;
-            }
-            nav {
-                flex-wrap: wrap;
-                justify-content: center;
-                gap: 15px;
-            }
-            .hero h1 {
-                font-size: 2.2rem;
-            }
-            .produtos {
-                grid-template-columns: 1fr;
-            }
-            .carrinho {
-                right: 15px;
-                bottom: 15px;
-                font-size: 14px;
-                padding: 12px 16px;
-            }
-        }
-
-        .whatsapp-float {
-            position: fixed;
-            left: 20px;
-            bottom: 20px;
-            width: 60px;
-            height: 60px;
-            background: #25d366;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            font-size: 28px;
-            text-decoration: none;
-            color: white;
-            z-index: 999;
-            box-shadow: 0 0 20px rgba(37,211,102,.5);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lapodss</title>
+<meta name="theme-color" content="#0b0b10">
+<style>
+:root{--bg:#0b0b10;--card:#141420;--purple:#a855f7;--purple2:#7c3aed;--text:#fff;--muted:#aaa;--line:#29293b;--green:#22c55e;--red:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+html{scroll-behavior:smooth}body{background:var(--bg);color:var(--text);min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:16px 5%;background:#101018ed;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:12px}.logo-box{width:44px;height:44px;background:url('https://busy-coral-xb2aiqny.edgeone.app/0E5C0495-FC0F-4FA3-AA1A-9EC317BE92C0.png') center/contain no-repeat;border-radius:9px}.logo h2{letter-spacing:.5px}
+nav{display:flex;gap:22px}nav a{color:#eee;text-decoration:none;font-size:14px}nav a:hover{color:var(--purple)}
+.hero{text-align:center;padding:82px 20px 70px;background:radial-gradient(ellipse at top,#27163e 0%,#11101b 42%,#0b0b10 78%)}
+.hero h1{font-size:clamp(2.2rem,6vw,3.7rem);color:var(--purple);margin-bottom:14px}.hero p{color:#ccc;margin-bottom:25px}
+.primary{background:linear-gradient(135deg,var(--purple),var(--purple2));color:white;padding:12px 20px;border-radius:10px;font-weight:700;box-shadow:0 8px 25px #7c3aed35}
+.search{margin:25px auto 0;max-width:460px}.search input{width:100%;padding:13px 15px;border-radius:10px;background:#171724;border:1px solid var(--line);color:white;outline:none}
+section{max-width:1200px;margin:auto;padding:52px 22px}.title{text-align:center;color:var(--purple);margin-bottom:28px}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:20px}.empty{grid-column:1/-1;text-align:center;padding:45px 20px;border:1px dashed #45405a;border-radius:16px;color:var(--muted);background:#12121c}.empty strong{display:block;color:#fff;margin-bottom:8px;font-size:18px}
+.product{background:var(--card);border:1px solid var(--line);border-radius:15px;overflow:hidden}.product img{width:100%;height:200px;object-fit:cover;background:#202030}.product-body{padding:16px}.product-body h3{margin-bottom:8px}.price{color:var(--purple);font-weight:800;font-size:19px}
+/* Recursos adicionais do catálogo */
+.product img.product-photo{height:auto;aspect-ratio:4/3;object-fit:cover}.category-filters{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px auto 0}.category-chip{padding:8px 13px;border:1px solid var(--line);border-radius:24px;background:#171724;color:#ddd}.category-chip.active,.category-chip:hover{background:#39205a;border-color:var(--purple);color:#fff}.product-buy{display:grid;gap:10px;margin-top:14px}.product-buy select{width:100%;padding:10px;border-radius:8px;background:#0e0e17;border:1px solid #353548;color:#fff}.product-buy button{width:100%}.product-buy button:disabled{opacity:.5;cursor:not-allowed}.cart-toggle{position:relative}.cart-count{display:inline-flex;min-width:21px;height:21px;align-items:center;justify-content:center;margin-left:6px;padding:0 5px;border-radius:20px;background:#fff;color:#5b21b6;font-size:12px}.cart-overlay{position:fixed;inset:0;background:#000a;z-index:50;display:none;justify-content:flex-end}.cart-overlay.open{display:flex}.cart-panel{width:min(480px,100%);height:100%;overflow:auto;padding:22px;background:#11111a;border-left:1px solid var(--line);box-shadow:-12px 0 40px #0008}.cart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.cart-line{display:grid;grid-template-columns:1fr auto;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}.cart-line small{display:block;color:var(--muted);margin-top:5px}.cart-controls{display:flex;align-items:center;gap:7px;margin-top:9px}.cart-controls button{padding:5px 9px;border-radius:6px;background:#29293b;color:white}.cart-total{display:flex;justify-content:space-between;font-size:18px;font-weight:800;padding:20px 0}.cart-empty{text-align:center;color:var(--muted);padding:35px 0}.admin-image-preview{max-width:240px;border:1px solid var(--line);border-radius:10px;overflow:hidden}.admin-image-preview img{display:block;width:100%;background:#202030}.flavor-note{color:var(--muted);font-size:12px}
+.about{text-align:center;color:var(--muted);line-height:1.7;max-width:680px;margin:auto}
+footer{padding:28px 20px;text-align:center;border-top:1px solid var(--line);color:#777;font-size:13px}
+.admin-entry{display:inline-block;margin-top:10px;color:#777;text-decoration:none;font-size:12px}.admin-entry:hover{color:var(--purple)}
+/* Admin */
+#adminApp{display:none;min-height:100vh;background:#0b0b10}
+.admin-top{display:flex;align-items:center;justify-content:space-between;padding:17px 4%;border-bottom:1px solid var(--line);background:#101018;position:sticky;top:0;z-index:10}
+.admin-layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 70px)}
+.sidebar{padding:22px 14px;border-right:1px solid var(--line);background:#101018}.sidebar button{display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:7px;border-radius:9px;background:transparent;color:#bbb}.sidebar button.active,.sidebar button:hover{background:#27163e;color:#fff}
+.admin-content{padding:28px;max-width:1400px;width:100%;margin:auto}.admin-section{display:none}.admin-section.active{display:block}
+.page-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}.page-head h1{font-size:25px}.muted{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:18px}.stat span{display:block;color:var(--muted);font-size:13px;margin-bottom:9px}.stat strong{font-size:25px}.positive{color:var(--green)}.negative{color:#fb7185}
+.panel{margin-bottom:18px}.panel h3{margin-bottom:15px;font-size:16px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:#aaa;font-weight:600}td{color:#eee}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}.field label{font-size:13px;color:#bbb}.field input,.field select,.field textarea{width:100%;padding:11px 12px;border-radius:8px;background:#0e0e17;border:1px solid #353548;color:#fff;outline:none}.field textarea{min-height:80px;resize:vertical}
+.btn{padding:10px 14px;border-radius:8px;background:#29293b;color:#fff;font-weight:650}.btn.purple{background:var(--purple2)}.btn.danger{background:#7f1d1d}.btn.small{padding:7px 10px;font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.notice{padding:12px 14px;border-radius:9px;background:#211a31;color:#d8c2ff;font-size:13px;margin-bottom:16px}.login-wrap{max-width:430px;margin:10vh auto;padding:28px;background:var(--card);border:1px solid var(--line);border-radius:16px}.login-wrap h1{margin-bottom:8px}.login-wrap .field{margin-top:14px}
+.hidden{display:none!important}.pill{padding:4px 8px;border-radius:30px;background:#262039;color:#d8b4fe;font-size:11px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.admin-layout{grid-template-columns:1fr}.sidebar{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px}.sidebar button{white-space:nowrap;width:auto;margin:0 5px}.admin-content{padding:20px}}
+@media(max-width:600px){header{padding:13px 16px;flex-direction:column;gap:13px}nav{gap:16px}.hero{padding:60px 18px}.stats{grid-template-columns:1fr 1fr}.stat strong{font-size:20px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.admin-top{padding:13px 16px}.admin-content{padding:15px}}
+</style>
 </head>
 <body>
+<div id="storefront">
+<header>
+  <div class="logo"><div class="logo-box"></div><h2>Lapodss</h2></div>
+  <nav><a href="#produtos">Catálogo</a><a href="#sobre">Sobre</a><a href="#contato">Contato</a><button class="primary cart-toggle" onclick="openCart()" aria-label="Abrir carrinho">Carrinho <span class="cart-count" id="cartCount">0</span></button></nav>
+</header>
+<div class="hero">
+  <h1>Lapodss</h1>
+  <p>Uma experiência de compra simples, moderna e personalizada.</p>
+  <button class="primary" onclick="document.getElementById('produtos').scrollIntoView({behavior:'smooth'})">Explorar catálogo</button>
+  <div class="search"><input id="searchProducts" placeholder="Buscar produto ou categoria..." oninput="renderProducts()"></div><div id="categoryFilters" class="category-filters" aria-label="Filtrar produtos por categoria"></div>
+</div>
+<section id="produtos"><h2 class="title">Catálogo</h2><div class="products" id="productList"><div class="empty"><strong>Catálogo em preparação</strong>Os produtos serão cadastrados pelo painel administrativo após a configuração do Supabase.</div></div></section>
+<section id="sobre"><h2 class="title">Sobre</h2><p class="about">Bem-vindo à Lapodss. Estamos preparando nosso catálogo para oferecer uma experiência organizada e intuitiva.</p></section>
+<section id="contato"><h2 class="title">Contato</h2><p class="about">Entre em contato pelos canais oficiais da loja.</p></section>
+<footer>© 2026 Lapodss<br><a class="admin-entry" href="#admin" onclick="showAdmin()">Acesso administrativo</a></footer>
+<div id="cartOverlay" class="cart-overlay" onclick="closeCart()" aria-hidden="true"><div class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cartTitle" onclick="event.stopPropagation()"><div class="cart-head"><h2 id="cartTitle">Seu carrinho</h2><button class="btn" onclick="closeCart()">Fechar</button></div><div id="cartItems"></div><div class="cart-total"><span>Total</span><span id="cartTotal">R$ 0,00</span></div><button class="primary" style="width:100%" onclick="checkoutWhatsApp()">Continuar pelo WhatsApp</button></div></div>
+</div>
 
-    <div id="ageModal">
-        <div class="modal-box">
-            <h2>🔞 Área Restrita</h2>
-            <p>Você confirma que possui 18 anos ou mais?</p>
-            <button type="button" class="btn-sim" onclick="aceitarIdade()">Sim, sou maior de idade</button>
-            <button type="button" class="btn-nao" onclick="recusarIdade()">Não</button>
+<div id="adminApp">
+  <div class="admin-top"><div class="logo"><div class="logo-box"></div><h2>Lapodss <span class="pill">ADMIN</span></h2></div><div class="actions" style="margin:0"><button class="btn" onclick="backToStore()">Ver loja</button><button class="btn danger" onclick="logout()">Sair</button></div></div>
+  <div id="loginScreen" class="login-wrap">
+    <h1>Painel administrativo</h1><p class="muted">Entre com uma conta autorizada no Supabase.</p>
+    <div class="field"><label>E-mail</label><input id="loginEmail" type="email" autocomplete="username"></div>
+    <div class="field"><label>Senha</label><input id="loginPassword" type="password" autocomplete="current-password"></div>
+    <div class="actions"><button class="btn purple" onclick="login()">Entrar</button></div><p id="loginMsg" class="muted" style="margin-top:12px"></p>
+  </div>
+  <div id="adminWorkspace" class="admin-layout hidden">
+    <aside class="sidebar">
+      <button class="active" data-tab="overview" onclick="openTab('overview',this)">Visão geral</button>
+      <button data-tab="products" onclick="openTab('products',this)">Produtos</button>
+      <button data-tab="categories" onclick="openTab('categories',this)">Categorias</button>
+      <button data-tab="sales" onclick="openTab('sales',this)">Lançar venda</button>
+      <button data-tab="expenses" onclick="openTab('expenses',this)">Despesas</button>
+      <button data-tab="reports" onclick="openTab('reports',this)">Relatórios</button>
+      <button data-tab="settings" onclick="openTab('settings',this)">Configurações</button>
+    </aside>
+    <main class="admin-content">
+      <div id="tab-overview" class="admin-section active">
+        <div class="page-head"><div><h1>Visão geral</h1><p class="muted">Resumo financeiro e operacional</p></div><button class="btn purple" onclick="refreshAll()">Atualizar dados</button></div>
+        <div class="stats">
+          <div class="stat"><span>Faturamento</span><strong id="kpiRevenue">R$ 0,00</strong></div>
+          <div class="stat"><span>Lucro após custos e despesas</span><strong id="kpiProfit">R$ 0,00</strong></div>
+          <div class="stat"><span>Unidades vendidas</span><strong id="kpiUnits">0</strong></div>
+          <div class="stat"><span>Estoque a custo</span><strong id="kpiStock">R$ 0,00</strong></div>
         </div>
-    </div>
-
-    <div id="cartModal">
-        <div class="modal-box">
-            <h2>🛒 Seu Carrinho</h2>
-            <div class="cart-items-container" id="cartModalItems"></div>
-            <div class="cart-total">
-                <span>Total:</span>
-                <span id="cartModalTotal">R$ 0,00</span>
-            </div>
-            <button type="button" class="btn-whats" onclick="enviarParaWhatsApp()">Enviar Pedido no WhatsApp</button>
-            <button type="button" class="btn-fechar" onclick="fecharCarrinho()">Continuar Comprando</button>
+        <div class="panel"><h3>Vendas recentes</h3><div class="table-wrap"><table><thead><tr><th>Data</th><th>Produto</th><th>Qtd.</th><th>Faturamento</th><th>Lucro bruto</th></tr></thead><tbody id="recentSales"><tr><td colspan="5">Nenhuma venda registrada.</td></tr></tbody></table></div></div>
+      </div>
+      <div id="tab-products" class="admin-section">
+        <div class="page-head"><div><h1>Produtos</h1><p class="muted">Cadastre e controle o estoque do catálogo.</p></div></div>
+        <div class="panel"><h3 id="productFormTitle">Adicionar produto</h3><input id="editProductId" type="hidden"><div class="form-grid">
+          <div class="field"><label>Nome</label><input id="pName" placeholder="Nome do produto"></div>
+          <div class="field"><label>Categoria</label><select id="pCategory"><option value="">Sem categoria</option></select></div>
+          <div class="field"><label>Preço de venda (R$)</label><input id="pPrice" type="number" min="0" step=".01"></div>
+          <div class="field"><label>Custo unitário (R$)</label><input id="pCost" type="number" min="0" step=".01"></div>
+          <div class="field"><label>Estoque atual</label><input id="pStock" type="number" min="0" step="1" value="0"></div>
+          <div class="field"><label>URL da imagem</label><input id="pImage" type="url" placeholder="https://..." oninput="renderProductImagePreview()"></div>
+          <div class="field"><label>Formato da foto</label><select id="pImageRatio" onchange="renderProductImagePreview()"><option value="1 / 1">Quadrado (1:1)</option><option value="4 / 3" selected>Retrato leve (4:3)</option><option value="3 / 2">Paisagem (3:2)</option><option value="16 / 9">Panorâmico (16:9)</option><option value="3 / 4">Retrato (3:4)</option></select></div>
+          <div class="field"><label>Ajuste da foto</label><select id="pImageFit" onchange="renderProductImagePreview()"><option value="cover">Preencher quadro</option><option value="contain">Mostrar foto inteira</option></select></div>
+          <div class="field full"><label>Sabores disponíveis</label><textarea id="pFlavors" placeholder="Chocolate&#10;Baunilha&#10;Morango"></textarea><span class="flavor-note">Digite um sabor por linha. Deixe vazio se o produto não tiver opções.</span></div>
+          <div class="field full"><label>Descrição</label><textarea id="pDescription"></textarea></div>
+          <div class="field full"><label>Prévia da foto</label><div id="pImagePreview" class="admin-image-preview hidden"><img alt="Prévia da foto do produto"></div></div>
+        </div><div class="actions"><button class="btn purple" onclick="saveProduct()">Salvar produto</button><button class="btn" onclick="clearProductForm()">Limpar</button></div></div>
+        <div class="panel"><h3>Catálogo cadastrado</h3><div class="table-wrap"><table><thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Custo</th><th>Estoque</th><th>Ações</th></tr></thead><tbody id="productsTable"><tr><td colspan="6">Carregando...</td></tr></tbody></table></div></div>
+      </div>
+      <div id="tab-categories" class="admin-section">
+        <div class="page-head"><div><h1>Categorias</h1><p class="muted">Organize os produtos por categoria.</p></div></div>
+        <div class="panel"><h3>Nova categoria</h3><div class="form-grid"><div class="field"><label>Nome</label><input id="categoryName" placeholder="Ex.: Acessórios"></div></div><div class="actions"><button class="btn purple" onclick="saveCategory()">Adicionar categoria</button></div></div>
+        <div class="panel"><h3>Categorias cadastradas</h3><div class="table-wrap"><table><thead><tr><th>Categoria</th><th>Ações</th></tr></thead><tbody id="categoriesTable"></tbody></table></div></div>
+      </div>
+      <div id="tab-sales" class="admin-section">
+        <div class="page-head"><div><h1>Lançar venda</h1><p class="muted">Registre vendas feitas fora do site. Não há gateway nesta versão.</p></div></div>
+        <div class="notice">O custo e o preço são gravados como fotografia no momento da venda, preservando o cálculo histórico mesmo que o cadastro do produto mude depois.</div>
+        <div class="panel"><h3>Nova venda</h3><div class="form-grid">
+          <div class="field full"><label>Produto</label><select id="saleProduct" onchange="fillSalePrice()"><option value="">Selecione um produto</option></select></div>
+          <div class="field"><label>Quantidade</label><input id="saleQty" type="number" min="1" step="1" value="1"></div>
+          <div class="field"><label>Preço unitário vendido (R$)</label><input id="salePrice" type="number" min="0" step=".01"></div>
+          <div class="field full"><label>Observação (opcional)</label><input id="saleNote" placeholder="Ex.: venda presencial"></div>
+        </div><div class="actions"><button class="btn purple" onclick="registerSale()">Registrar venda</button></div></div>
+        <div class="panel"><h3>Histórico de vendas</h3><div class="table-wrap"><table><thead><tr><th>Data</th><th>Produto</th><th>Qtd.</th><th>Receita</th><th>Custo</th><th>Lucro bruto</th></tr></thead><tbody id="salesTable"></tbody></table></div></div>
+      </div>
+      <div id="tab-expenses" class="admin-section">
+        <div class="page-head"><div><h1>Despesas</h1><p class="muted">Registre despesas operacionais para chegar ao lucro após despesas.</p></div></div>
+        <div class="panel"><h3>Adicionar despesa</h3><div class="form-grid">
+          <div class="field"><label>Descrição</label><input id="expenseDescription" placeholder="Ex.: embalagem, entrega"></div>
+          <div class="field"><label>Categoria</label><input id="expenseCategory" placeholder="Ex.: Operacional"></div>
+          <div class="field"><label>Valor (R$)</label><input id="expenseAmount" type="number" min="0.01" step=".01"></div>
+          <div class="field"><label>Data</label><input id="expenseDate" type="date"></div>
+        </div><div class="actions"><button class="btn purple" onclick="saveExpense()">Salvar despesa</button></div></div>
+        <div class="panel"><h3>Despesas registradas</h3><div class="table-wrap"><table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th></tr></thead><tbody id="expensesTable"></tbody></table></div></div>
+      </div>
+      <div id="tab-reports" class="admin-section">
+        <div class="page-head"><div><h1>Relatórios financeiros</h1><p class="muted">Indicadores por categoria e resultado consolidado.</p></div></div>
+        <div class="stats">
+          <div class="stat"><span>Custo dos produtos vendidos</span><strong id="reportCogs">R$ 0,00</strong></div>
+          <div class="stat"><span>Despesas operacionais</span><strong id="reportExpenses">R$ 0,00</strong></div>
+          <div class="stat"><span>Lucro bruto</span><strong id="reportGross">R$ 0,00</strong></div>
+          <div class="stat"><span>Margem bruta</span><strong id="reportMargin">0%</strong></div>
         </div>
-    </div>
+        <div class="panel"><h3>Resultado por categoria</h3><div class="table-wrap"><table><thead><tr><th>Categoria</th><th>Unidades</th><th>Faturamento</th><th>Custo</th><th>Lucro bruto</th></tr></thead><tbody id="categoryReport"></tbody></table></div></div>
+      </div>
+      <div id="tab-settings" class="admin-section">
+        <div class="page-head"><div><h1>Configurações da loja</h1><p class="muted">Defina o WhatsApp e a mensagem de pedidos.</p></div></div>
+        <div class="notice">Na primeira configuração, execute configuracao_supabase_lapodss.sql no SQL Editor do Supabase. Isso cria somente as duas tabelas novas dos recursos. Use o número com código do país e DDD, por exemplo 5511999999999. Pedidos enviados pelo WhatsApp ainda precisam ser confirmados; eles não são lançados automaticamente como venda.</div>
+        <div class="panel"><h3>Finalização pelo WhatsApp</h3><div class="form-grid">
+          <div class="field full"><label>Número do WhatsApp</label><input id="whatsappNumber" type="tel" placeholder="5511999999999"></div>
+          <div class="field full"><label>Mensagem programada</label><textarea id="whatsappMessage" style="min-height:150px" placeholder="Olá! Gostaria de fazer este pedido:
+{produtos}
+Valor final: {valor_final}"></textarea><span class="flavor-note">Campos disponíveis: {produtos}, {produto}, {sabor}, {valor_final} e {total}. Os itens com sabores e o valor final também serão incluídos no pedido.</span></div>
+        </div><div class="actions"><button class="btn purple" onclick="saveSettings()">Salvar configurações</button></div></div>
+      </div>
+    </main>
+  </div>
+</div>
 
-    <header>
-        <div class="logo">
-            <div class="logo-box"></div>
-            <h2>Lapodss</h2>
-        </div>
-        <nav>
-            <a href="#produtos">Produtos</a>
-            <a href="#sobre">Sobre</a>
-            <a href="#contato">Contato</a>
-        </nav>
-    </header>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* CONFIGURE estes dois valores com os dados do seu projeto Supabase. */
+const SUPABASE_URL = "https://iqwevxwwtuocpyvyrbzl.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_pMCLkcdpsXnxwQx2wL-WXw_cH0CNUWQ";
+let supabaseClient = null, currentUser = null;
+let products = [], categories = [], sales = [], expenses = [], productDetails = [], storeSettings = {}, cart = [];
+let selectedCategoryId = '';
+const DEFAULT_ORDER_MESSAGE = 'Olá! Gostaria de fazer este pedido:\n{produtos}\nValor final: {valor_final}';
+const IMAGE_RATIOS = ['1 / 1','4 / 3','3 / 2','16 / 9','3 / 4'];
 
-    <section class="hero">
-        <h1>Pods Premium</h1>
-        <p>Entrega rápida • Qualidade garantida</p>
-        <button type="button" onclick="rolarParaProdutos()">Ver Produtos</button>
-        
-        <div class="search">
-            <input 
-                type="text" 
-                id="busca" 
-                placeholder="Buscar produto ou marca..." 
-                onkeyup="buscar()"
-                autocorrect="off" 
-                autocapitalize="none">
-        </div>
-    </section>
-
-    <section id="produtos">
-        <h2 class="titulo">Produtos Disponíveis</h2>
-        <div class="produtos" id="listaProdutos"></div>
-    </section>
-
-    <section id="sobre">
-        <h2 class="titulo">Sobre</h2>
-        <p style="text-align:center; color:#aaa; max-width: 600px; margin: 0 auto; line-height: 1.6;">
-            Loja especializada em pods descartáveis premium das melhores marcas do mercado.
-        </p>
-    </section>
-
-    <section id="contato">
-        <h2 class="titulo">Contato</h2>
-        <p style="text-align:center; color:#aaa;">
-            WhatsApp: (11) 98460-1576
-        </p>
-    </section>
-
-    <footer>
-        © 2026 Lapodss
-    </footer>
-
-    <div class="carrinho" onclick="abrirCarrinho()">
-        🛒 <span id="qtd">0</span> | Finalizar
-    </div>
-
-    <a href="https://wa.me/5511984601576" target="_blank" class="whatsapp-float">💬</a>
-
-    <script>
-        const DB_PRODUTOS = [
-            // OXBAR
-            { id: 1, nome: "Oxbar 35K", preco: 93.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpWkp5ZaWjLKGLEyWWs-mC1--9iifco9q6Y30B91JQnA&s=10", sabores: ["Jewel Mighty Mint", "Jewel Cane Mint"] },
-            { id: 2, nome: "Oxbar 30K", preco: 87.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ91Yy8L0TyweM55g1px7_VJZId8rgOmgpTZ-ZlGOTaQw&s", sabores: ["Red Ice"] },
-
-            // ELFBAR
-            { id: 3, nome: "Elfbar Duke 35K", preco: 100.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQtE8It-JrEllR-VNcbE5fKhN9k92gYcnPKvQpnSEvexQ&s", sabores: ["Blueberry Ice", "Icy Mint", "Watermelon Ice", "Watermelon Lemon Ice", "Peach Mango Watermelon", "Pineapple Ice", "Bubbaloo Tutti Frutti", "Coconut Strawberry Ice", "Kiwi Passion Fruit Guava", "Strawberry Kiwi", "Grape Ice"] },
-            { id: 4, nome: "Elfbar Trio 40K", preco: 108.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQKLlojrfm2Dp6FyThU2krzr8UbbOMcwptn0xfV6rCuDA&s=10", sabores: ["Watermelon Ice", "Strawberry Orange Lime", "Sakura Grape", "La Grape", "Scary Berry", "Black Mint", "Cool Menthol", "Sour Apple Ice", "Peach Twist", "Sour Strawberry Dragonfruit", "Orange Blast", "Blue Razz Ice", "Blueberry Pom Slushy", "Pomegranate Blast", "Pineapple Lime"] },
-            { id: 5, nome: "Elfbar GH 23K", preco: 98.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFl1WYSYAOHJRp63nzmmLYOCISsi5R2gOz2l-kFkfBWg&s=10", sabores: ["Ice Mint", "Spring Mint", "Sakura Grape", "Miami Mint", "Watermelon Ice", "Green Apple Ice", "Blue Razz Ice", "Grape Ice", "Green Apple", "Strawberry Banana", "Strawberry Ice"] },
-            { id: 6, nome: "Elfbar ice King 40K", preco: 110.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSHuBmNuygP7lvfyA4afDYFF2e44eiyeyYUa9R6DV4KGw&s=10", sabores: ["Strawberry Watermelon", "Wild Berry Slush", "Passion Flash", "Peach Blue Slush", "Hawaiian Slush", "Strawberry Spark", "Green Apple Splash"] },
-            { id: 7, nome: "Elfbar 33K", preco: 105.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcScFgjMn1fQ4qWf938RvQkz2T-Srrtl0xKX258Jg5wryw&s", sabores: ["Pine Needles", "Pear Soda", "Blue Razz Ice", "Granny Cherry"] },
-
-            // IGNITE
-            { id: 8, nome: "Ignite V55", preco: 79.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTHqes7RcWIhuJUC6Bf4oSADR5ZvScgAcYptJMdaV-WcA&s=10", sabores: ["Miami Mint", "Grape Apple Açaí", "Vanilla Creme", "Menthol", "Watermelon Ice", "Icy Mint", "Strawberry Ice", "Strawberry Banana", "Aloe Grape", "Minty Melon", "Strawberry Watermelon", "Blueberry Ice", "Strawberry Kiwi", "Grape Ice", "Melon Mix"] },
-            { id: 9, nome: "Ignite V80 Pro", preco: 90.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS5I29xIAEBkZcf-_l68VBez_bqidcN16xqagLfoDvyIA&s", sabores: ["Blueberry Lemon"] },
-            { id: 10, nome: "Ignite V150 Pro", preco: 88.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFy1rSlJzcB2qxJQA0hJLDHMHYBKr97LLKAPDyRuQ7bw&s=10", sabores: ["Strawberry Apple Watermelon", "Cherry Watermelon Ice", "Green Apple Peach Kiwi", "Dragon Fruit Lemonade", "Peppermint & Cream"] },
-            { id: 11, nome: "Ignite V155 slim", preco: 97.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS_4NWobCK6vGlW0QyCdDTaAfDQ9f_diBkqmne_kDjFGw&s=10", sabores: ["Green Apple", "Watermelon Ice", "Strawberry Watermelon Ice", "Strawberry Ice", "Strawberry Banana", "Tropical Açaí", "Watermelon Dragon Fruit", "Banana Ice", "Blueberry Ice"] },
-            { id: 12, nome: "Ignite V250", preco: 100.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSKsU5-dWnx0L1HyJdLREa-ryqzlzGFEDTjeEcyvc8_fw&s=10", sabores: ["Watermelon Ice", "Grape Ice", "Strawberry Banana", "Menthol", "Strawberry Ice", "Strawberry Kiwi", "Green Apple"] },
-            { id: 13, nome: "Ignite V300", preco: 115.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSor-CnM38PNcFMfM4ERkoJmK1JEooOCjK49c6e03Dzvg&s=10", sabores: ["Banana Ice", "Watermelon Mix", "Icy Mint", "Grape Ice"] },
-            { id: 14, nome: "Ignite V300 Slim", preco: 115.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQpSpyuO3NASNPGPDFb20sN4r-9O_IMxyK-ys_EcVF7Ow&s=10", sabores: ["Grape Ice", "Menthol", "Strawberry Banana", "Aloe Grape", "Blueberry Ice", "Pineapple Ice", "Watermelon Ice", "Watermelon Mix", "Strawberry Kiwi", "Icy Mint", "Strawberry Ice"] },
-            { id: 15, nome: "Ignite V400 Ice", preco: 110.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTa64We2Ty1A6zHuh2mi0yr0uIpiib7QQfzJS8jiWExsA&s=10", sabores: ["Strawberry Banana Ice", "Strawberry Apple Watermelon", "Strawberry Watermelon", "Menthol", "Grape Peach", "Icy Mint", "Grape Ice", "Strawberry Kiwi", "Watermelon Ice", "Strawberry Ice", "Blueberry Ice", "Blue Razz Lemon", "Cola Ice"] },
-            { id: 16, nome: "Ignite V400 Sweet", preco: 110.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTb-vFKusG_2kGP-X30MMxi117-pny4n-evW95-eoQn9A&s=10", sabores: ["Strawberry Apple Watermelon"] },
-            { id: 17, nome: "Ignite Frozen 20K", preco: 93.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYNLnb5_wYtztGyYlgCnbwx270G1J-h48L6FcZF0m7ow&s=10", sabores: ["Grape Ice", "Icy Mint", "Menthol", "Strawberry Ice", "Strawberry Kiwi", "Watermelon Ice"] },
-
-            // BLACK SHEEP
-            { id: 18, nome: "Black Sheep 25k", preco: 98.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQN6XRAYlWZ3Et_5Swi-iAMqqX9GUiGIgLd1iabhBiRdA&s", sabores: ["Blueberry Bubble", "Grape", "Passion Fruit", "Mint One", "Mango Grape", "Sour Green Apple", "Cola Lime", "Strawberry Bubble", "Strawberry Kiwi"] },
-            { id: 19, nome: "Black Sheep 30K", preco: 107.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSRO9EocgUNJfyq-OFA4kdZ07ICxCjMjAkfyJWKnHEDSQ&s=10", sabores: ["Grape + Grape", "Grape + Fresh Mint", "Grape + Strawberry Banana"] },
-
-            // NIKBAR
-            { id: 20, nome: "Nikbar 10K", preco: 67.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRUD8KBsFTWhRhzgx9wx7oyARiw874re0x_WWgxBnXAXw&s=10", sabores: ["Strawberry Ice", "Strawberry Kiwi", "Passion Sour Kiwi", "Menthol", "Icy Mint", "Aloe Grape", "Cherry Watermelon Ice Cream", "Stone Freeze", "Watermelon Ice", "Grape Ice", "Fresh Mint", "Sakura Grape", "Watermelon Sour", "Miami Mint", "Strawberry Banana", "Strawberry Apple Watermelon", "Grape Strawberry Ice", "Grape Apple Ice", "Green Apple", "Pineapple Ice", "Watermelon Bubblegum", "Blueberry Ice", "Banana Ice"] },
-            { id: 21, nome: "Nikbar 30K", preco: 91.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQgKHk1_9vwzdk0Nt-7nefBqBkP3pmR3-psfK0kCtCWUQ&s=10", sabores: ["Fresh Mint", "Strawberry Kiwi", "Icy Mint", "Strawberry Apple Watermelon", "Blueberry Ice", "Strawberry Ice", "Grape Ice", "Miami Mint", "Watermelon Ice", "Cherry Banana", "Sour Apple Ice", "Sakura Grape", "Passion Fruit Sour Kiwi", "Menthol"] },
-            { id: 22, nome: "Nikbar 40K", preco: 97.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLpGakPT8PjsoPBES-yl_kFs18v3486jO2tOvFbuObeQ&s=10", sabores: ["Menthol", "Miami Mint", "Icy Mint", "Grape Ice", "Bergamot Lime Mint", "Blue Razz Lemon"] },
-
-            // LOST MARY
-            { id: 23, nome: "Lost Mary 20K", preco: 92.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTbSZbj0AvQm1mFFhh4QcrdMSPOQ6hqB2KeZ6btZlJovg&s=10", sabores: ["Lime Grapefruit"] },
-            { id: 24, nome: "Lost Mary 35K", preco: 90.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSe15EX0pRFhLhvaP6ZWz9ce8q9lbAyUapB3sv8FQqlxg&s=10", sabores: ["Icy Mint", "Menthol"] },
-            { id: 25, nome: "Lost Mary Dura 35K", preco: 95.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwIoOe8CL3TUqVUuCteoEJ1igYdwhgJn2VJx-fB-Gm7Q&s=10", sabores: ["Blue Razz Ice", "Pomegranate Cherry Pineapple", "Hawaiian Mint", "Summer Orange", "Green Apple Ice", "Menthol", "Pineapple Ice", "Mango Ice", "Hawaiian Juice", "Grapefruit Passion Guava", "Watermelon Ice", "Grape Ice", "Strawberry Watermelon Ice", "Strawberry Ice", "Miami Mint", "Strawberry Kiwi"] }
-        ];
-
-        let carrinho = [];
-        
-        try {
-            carrinho = JSON.parse(localStorage.getItem("lapodss_carrinho")) || [];
-        } catch(e) {
-            carrinho = [];
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            renderizarProdutos();
-            
-            try {
-                if (localStorage.getItem("lapodss_maior18") === "sim") {
-                    fecharModal();
-                }
-            } catch(e) {}
-            
-            atualizarBotaoFlutuante();
-        });
-
-        function renderizarProdutos() {
-            const container = document.getElementById("listaProdutos");
-            if(!container) return;
-            container.innerHTML = "";
-
-            DB_PRODUTOS.forEach(prod => {
-                let opcoesSabores = prod.sabores.map(sab => `<option value="${sab}">${sab}</option>`).join("");
-                let cardHTML = `
-                    <div class="card" data-nome="${prod.nome.toLowerCase()}">
-                        <img src="${prod.imagem}" alt="${prod.nome}">
-                        <div class="card-content">
-                            <h3>${prod.nome}</h3>
-                            <div class="preco">R$ ${prod.preco.toFixed(2).replace('.', ',')}</div>
-                            <select id="select-${prod.id}">
-                                ${opcoesSabores}
-                            </select>
-                            <button type="button" class="btn-acao" onclick="add('${prod.nome}', ${prod.preco}, 'select-${prod.id}')">
-                                Adicionar ao Carrinho
-                            </button>
-                        </div>
-                    </div>
-                `;
-                container.innerHTML += cardHTML;
-            });
-        }
-
-        function salvarCarrinho() {
-            try {
-                localStorage.setItem("lapodss_carrinho", JSON.stringify(carrinho));
-            } catch(e) {}
-        }
-
-        function aceitarIdade() {
-            try {
-                localStorage.setItem("lapodss_maior18", "sim");
-            } catch(e) {}
-            fecharModal();
-        }
-
-        function fecharModal() {
-            const modal = document.getElementById("ageModal");
-            if(modal) modal.style.display = "none";
-        }
-
-        function recusarIdade() {
-            window.location.href = 'https://google.com';
-        }
-
-        function rolarParaProdutos() {
-            const elemento = document.getElementById('produtos');
-            if(elemento) elemento.scrollIntoView({ behavior: 'smooth' });
-        }
-
-        function add(nome, preco, selectId) {
-            let elementoSelect = document.getElementById(selectId);
-            if(!elementoSelect) return;
-            
-            let sabor = elementoSelect.value;
-            let item = carrinho.find(i => i.nome === nome && i.sabor === sabor);
-
-            if (item) {
-                item.qtd++;
-            } else {
-                carrinho.push({ nome, preco, sabor, qtd: 1 });
-            }
-
-            salvarCarrinho();
-            atualizarBotaoFlutuante();
-            alert(`${nome} (${sabor}) adicionado!`);
-        }
-
-        function atualizarBotaoFlutuante() {
-            let qtd = 0;
-            carrinho.forEach(item => { qtd += item.qtd; });
-            const elemQtd = document.getElementById("qtd");
-            if(elemQtd) elemQtd.innerText = qtd;
-        }
-
-        function buscar() {
-            let busca = document.getElementById("busca").value.toLowerCase();
-            let cards = document.querySelectorAll(".card");
-            cards.forEach(card => {
-                let nome = card.getAttribute("data-nome");
-                card.style.display = (nome && nome.includes(busca)) ? "flex" : "none";
-            });
-        }
-
-        /* --- NOVAS FUNÇÕES DO MODAL INTERATIVO DO CARRINHO --- */
-
-        function abrirCarrinho() {
-            if (carrinho.length === 0) {
-                alert("Seu carrinho está vazio.");
-                return;
-            }
-            renderizarItensCarrinho();
-            document.getElementById("cartModal").style.display = "flex";
-        }
-
-        function fecharCarrinho() {
-            document.getElementById("cartModal").style.display = "none";
-        }
-
-        function renderizarItensCarrinho() {
-            const container = document.getElementById("cartModalItems");
-            const totalElem = document.getElementById("cartModalTotal");
-            container.innerHTML = "";
-            let total = 0;
-
-            carrinho.forEach((item, index) => {
-                let subtotal = item.preco * item.qtd;
-                total += subtotal;
-
-                container.innerHTML += `
-                    <div class="cart-item">
-                        <div class="cart-item-info">
-                            <h4>${item.nome}</h4>
-                            <p>Sabor: ${item.sabor}</p>
-                            <p>R$ ${item.preco.toFixed(2).replace('.', ',')} un.</p>
-                        </div>
-                        <div class="cart-item-actions">
-                            <button class="btn-qty" onclick="alterarQtd(${index}, -1)">-</button>
-                            <span>${item.qtd}</span>
-                            <button class="btn-qty" onclick="alterarQtd(${index}, 1)">+</button>
-                            <button class="btn-remove" onclick="removerItem(${index})">X</button>
-                        </div>
-                    </div>
-                `;
-            });
-
-            totalElem.innerText = `R$ ${total.toFixed(2).replace('.', ',')}`;
-        }
-
-        function alterarQtd(index, valor) {
-            carrinho[index].qtd += valor;
-            if (carrinho[index].qtd <= 0) {
-                carrinho.splice(index, 1);
-            }
-            salvarCarrinho();
-            atualizarBotaoFlutuante();
-            if (carrinho.length === 0) {
-                fecharCarrinho();
-            } else {
-                renderizarItensCarrinho();
-            }
-        }
-
-        function removerItem(index) {
-            carrinho.splice(index, 1);
-            salvarCarrinho();
-            atualizarBotaoFlutuante();
-            if (carrinho.length === 0) {
-                fecharCarrinho();
-            } else {
-                renderizarItensCarrinho();
-            }
-        }
-
-        function enviarParaWhatsApp() {
-            if (carrinho.length === 0) return;
-            
-            let mensagem = "🛒 *Novo Pedido - Lapodss*\n\n";
-            let total = 0;
-            
-            carrinho.forEach(item => {
-                let subtotal = item.preco * item.qtd;
-                total += subtotal;
-                mensagem += `• *${item.nome}*\n  Sabor: ${item.sabor}\n  Qtd: ${item.qtd}x | R$ ${subtotal.toFixed(2).replace('.', ',')}\n\n`;
-            });
-            
-            mensagem += `💰 *Total do Pedido: R$ ${total.toFixed(2).replace('.', ',')}*`;
-            window.open("https://wa.me/5511984601576?text=" + encodeURIComponent(mensagem), '_blank');
-        }
-    </script>
+const money = v => (Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const configured = () => SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('COLE_A') && SUPABASE_ANON_KEY.length>20 && !SUPABASE_ANON_KEY.includes('COLE_A');
+function showAdmin(){document.getElementById('storefront').style.display='none';document.getElementById('adminApp').style.display='block';if(!configured()){document.getElementById('loginMsg').textContent='Configure SUPABASE_URL e SUPABASE_ANON_KEY no final deste arquivo antes de entrar.';}}
+function backToStore(){location.hash='';document.getElementById('adminApp').style.display='none';document.getElementById('storefront').style.display='block';}
+window.addEventListener('hashchange',()=>{if(location.hash==='#admin')showAdmin();else backToStore();});
+window.addEventListener('DOMContentLoaded',()=>{if(configured())supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);renderProductImagePreview();loadStorefront();if(location.hash==='#admin')showAdmin();});
+async function login(){
+ const msg=document.getElementById('loginMsg');if(!configured()){msg.textContent='Configure primeiro a URL e a chave pública do Supabase no código.';return;}
+ const {data,error}=await supabaseClient.auth.signInWithPassword({email:document.getElementById('loginEmail').value.trim(),password:document.getElementById('loginPassword').value});
+ if(error){msg.textContent=error.message;return;}
+ currentUser=data.user;
+ const {data:admin,error:adminError}=await supabaseClient.from('admin_users').select('user_id').eq('user_id',currentUser.id).maybeSingle();
+ if(adminError||!admin){await supabaseClient.auth.signOut();msg.textContent='Acesso negado: esta conta não está autorizada como administradora.';return;}
+ document.getElementById('loginScreen').classList.add('hidden');document.getElementById('adminWorkspace').classList.remove('hidden');await refreshAll();
+}
+async function logout(){if(supabaseClient)await supabaseClient.auth.signOut();currentUser=null;document.getElementById('adminWorkspace').classList.add('hidden');document.getElementById('loginScreen').classList.remove('hidden');}
+function openTab(tab,btn){document.querySelectorAll('.admin-section').forEach(x=>x.classList.remove('active'));document.getElementById('tab-'+tab).classList.add('active');document.querySelectorAll('.sidebar button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');}
+async function queryRows(table,order='created_at'){const {data,error}=await supabaseClient.from(table).select('*').order(order,{ascending:false});if(error)throw error;return data||[];}
+async function refreshAll(){
+ try{
+  [products,categories,sales,expenses]=await Promise.all([queryRows('products'),queryRows('categories','name'),queryRows('sales'),queryRows('expenses')]);
+  const extras=await loadSharedSettings();if(extras.error)document.getElementById('loginMsg').textContent='Recursos novos: execute o SQL de configuração fornecido junto com o arquivo HTML.';
+  renderProducts();renderAdminTables();renderKPIs();renderReports();populateSelects();renderCategoryFilters();renderCart();
+ }catch(e){alert('Erro ao carregar dados: '+e.message);}
+}
+async function loadSharedSettings(){
+ const [detailsResult,settingsResult]=await Promise.all([supabaseClient.from('lapodss_product_details_v1').select('*'),supabaseClient.from('lapodss_store_settings_v1').select('*')]);
+ productDetails=detailsResult.error?[]:(detailsResult.data||[]);
+ storeSettings=settingsResult.error?{}:Object.fromEntries((settingsResult.data||[]).map(x=>[x.setting_key,x.setting_value]));
+ const phone=document.getElementById('whatsappNumber'),message=document.getElementById('whatsappMessage');
+ if(phone)phone.value=storeSettings.whatsapp_number||'';if(message)message.value=storeSettings.whatsapp_message||DEFAULT_ORDER_MESSAGE;
+ return {error:detailsResult.error||settingsResult.error};
+}
+async function loadStorefront(){
+ if(!configured())return;
+ supabaseClient=supabaseClient||window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ try{
+  [products,categories]=await Promise.all([queryRows('products'),queryRows('categories','name')]);
+  const [d,s]=await Promise.all([supabaseClient.from('lapodss_product_details_v1').select('*'),supabaseClient.from('lapodss_store_settings_v1').select('*')]);
+  productDetails=d.error?[]:(d.data||[]);storeSettings=s.error?{}:Object.fromEntries((s.data||[]).map(x=>[x.setting_key,x.setting_value]));
+  renderCategoryFilters();renderProducts();renderCart();
+ }catch(e){const el=document.getElementById('productList');if(el)el.innerHTML='<div class="empty"><strong>Catálogo indisponível no momento</strong>Não foi possível carregar os produtos. Tente novamente mais tarde.</div>';console.error(e);}
+}
+function detailsFor(productId){return productDetails.find(x=>String(x.product_id)===String(productId))||{};}
+function imageRatio(value){return IMAGE_RATIOS.includes(value)?value:'4 / 3';}
+function imageFit(value){return value==='contain'?'contain':'cover';}
+function renderCategoryFilters(){
+ const el=document.getElementById('categoryFilters');if(!el)return;
+ el.innerHTML='<button class="category-chip '+(!selectedCategoryId?'active':'')+'" onclick="setCategoryFilter(\'\')">Todas</button>'+categories.map(c=>'<button class="category-chip '+(String(c.id)===selectedCategoryId?'active':'')+'" onclick="setCategoryFilter(\''+encodeURIComponent(c.id)+'\')">'+esc(c.name)+'</button>').join('');
+}
+function setCategoryFilter(encoded){selectedCategoryId=encoded?decodeURIComponent(encoded):'';renderCategoryFilters();renderProducts();}
+function renderProducts(){
+ const q=(document.getElementById('searchProducts')?.value||'').trim().toLocaleLowerCase('pt-BR');
+ const visible=products.filter(p=>{const category=categories.find(c=>String(c.id)===String(p.category_id));const text=(p.name+' '+(p.description||'')+' '+(category?.name||'')).toLocaleLowerCase('pt-BR');return p.active!==false&&text.includes(q)&&(!selectedCategoryId||String(p.category_id)===selectedCategoryId);});
+ const el=document.getElementById('productList');if(!el)return;
+ el.innerHTML=visible.length?visible.map(p=>{const d=detailsFor(p.id),flavors=Array.isArray(d.flavors)?d.flavors:[],ratio=imageRatio(d.image_ratio),fit=imageFit(d.image_fit),stock=Number(p.stock)||0;return '<article class="product">'+(p.image_url?'<img class="product-photo" style="aspect-ratio:'+ratio+';object-fit:'+fit+'" src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" loading="lazy">':'')+'<div class="product-body"><h3>'+esc(p.name)+'</h3><p class="muted">'+esc(p.description||'')+'</p><p class="price">'+money(p.price)+'</p><div class="product-buy">'+(flavors.length?'<label class="muted">Sabor<select id="flavor-'+esc(p.id)+'">'+flavors.map(f=>'<option value="'+esc(f)+'">'+esc(f)+'</option>').join('')+'</select></label>':'')+'<button class="btn purple" '+(stock<1?'disabled':'')+' onclick="addToCart(\''+encodeURIComponent(p.id)+'\')">'+(stock<1?'Indisponível':'Adicionar ao carrinho')+'</button></div></div></article>';}).join(''):'<div class="empty"><strong>'+(products.length?'Nenhum produto encontrado':'Catálogo em preparação')+'</strong>'+(products.length?'Tente outra busca ou categoria.':'Os produtos serão cadastrados pelo painel administrativo após a configuração do Supabase.')+'</div>';
+}function renderAdminTables(){
+ document.getElementById('productsTable').innerHTML=products.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(categories.find(c=>c.id===p.category_id)?.name||'—')}</td><td>${money(p.price)}</td><td>${money(p.cost_price)}</td><td>${p.stock}</td><td><button class="btn small" onclick="editProduct('${p.id}')">Editar</button> <button class="btn small danger" onclick="deleteProduct('${p.id}')">Excluir</button></td></tr>`).join('')||'<tr><td colspan="6">Nenhum produto cadastrado.</td></tr>';
+ document.getElementById('categoriesTable').innerHTML=categories.map(c=>`<tr><td>${esc(c.name)}</td><td><button class="btn small danger" onclick="deleteCategory('${c.id}')">Excluir</button></td></tr>`).join('')||'<tr><td colspan="2">Nenhuma categoria cadastrada.</td></tr>';
+ const rows=sales.slice(0,100);const html=rows.map(s=>`<tr><td>${new Date(s.created_at).toLocaleString('pt-BR')}</td><td>${esc(s.product_name)}</td><td>${s.quantity}</td><td>${money(s.revenue)}</td><td>${money(s.cost_total)}</td><td class="positive">${money(s.gross_profit)}</td></tr>`).join('')||'<tr><td colspan="6">Nenhuma venda registrada.</td></tr>';
+ document.getElementById('salesTable').innerHTML=html;
+ document.getElementById('recentSales').innerHTML=rows.slice(0,8).map(s=>`<tr><td>${new Date(s.created_at).toLocaleDateString('pt-BR')}</td><td>${esc(s.product_name)}</td><td>${s.quantity}</td><td>${money(s.revenue)}</td><td>${money(s.gross_profit)}</td></tr>`).join('')||'<tr><td colspan="5">Nenhuma venda registrada.</td></tr>';
+ document.getElementById('expensesTable').innerHTML=expenses.map(e=>`<tr><td>${new Date(e.expense_date+'T12:00:00').toLocaleDateString('pt-BR')}</td><td>${esc(e.description)}</td><td>${esc(e.category||'—')}</td><td>${money(e.amount)}</td></tr>`).join('')||'<tr><td colspan="4">Nenhuma despesa registrada.</td></tr>';
+}
+function renderKPIs(){
+ const revenue=sales.reduce((a,s)=>a+Number(s.revenue),0),gross=sales.reduce((a,s)=>a+Number(s.gross_profit),0),expenseTotal=expenses.reduce((a,e)=>a+Number(e.amount),0),units=sales.reduce((a,s)=>a+Number(s.quantity),0),stock=products.reduce((a,p)=>a+Number(p.stock)*Number(p.cost_price),0);
+ document.getElementById('kpiRevenue').textContent=money(revenue);document.getElementById('kpiProfit').textContent=money(gross-expenseTotal);document.getElementById('kpiUnits').textContent=units.toLocaleString('pt-BR');document.getElementById('kpiStock').textContent=money(stock);
+}
+function renderReports(){
+ const revenue=sales.reduce((a,s)=>a+Number(s.revenue),0),cogs=sales.reduce((a,s)=>a+Number(s.cost_total),0),gross=revenue-cogs,expenseTotal=expenses.reduce((a,e)=>a+Number(e.amount),0);
+ document.getElementById('reportCogs').textContent=money(cogs);document.getElementById('reportExpenses').textContent=money(expenseTotal);document.getElementById('reportGross').textContent=money(gross);document.getElementById('reportMargin').textContent=(revenue?gross/revenue*100:0).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+ document.getElementById('categoryReport').innerHTML=categories.map(c=>{const group=sales.filter(s=>s.category_id===c.id),qty=group.reduce((a,s)=>a+Number(s.quantity),0),rev=group.reduce((a,s)=>a+Number(s.revenue),0),cost=group.reduce((a,s)=>a+Number(s.cost_total),0);return `<tr><td>${esc(c.name)}</td><td>${qty}</td><td>${money(rev)}</td><td>${money(cost)}</td><td class="positive">${money(rev-cost)}</td></tr>`}).join('')||'<tr><td colspan="5">Cadastre categorias para visualizar este relatório.</td></tr>';
+}
+function populateSelects(){
+ const opts='<option value="">Sem categoria</option>'+categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');document.getElementById('pCategory').innerHTML=opts;
+ document.getElementById('saleProduct').innerHTML='<option value="">Selecione um produto</option>'+products.map(p=>`<option value="${p.id}">${esc(p.name)} (estoque: ${p.stock})</option>`).join('');
+}
+async function saveProduct(){
+ const id=document.getElementById('editProductId').value,payload={name:document.getElementById('pName').value.trim(),category_id:document.getElementById('pCategory').value||null,price:Number(document.getElementById('pPrice').value),cost_price:Number(document.getElementById('pCost').value),stock:Number(document.getElementById('pStock').value),image_url:document.getElementById('pImage').value.trim()||null,description:document.getElementById('pDescription').value.trim(),active:true};
+ if(!payload.name||payload.price<0||payload.cost_price<0||payload.stock<0){alert('Preencha nome, preço, custo e estoque corretamente.');return;}
+ let savedId=id;
+ if(id){const result=await supabaseClient.from('products').update(payload).eq('id',id);if(result.error){alert(result.error.message);return;}}
+ else{const result=await supabaseClient.from('products').insert(payload).select('id').single();if(result.error){alert(result.error.message);return;}savedId=result.data.id;}
+ const flavors=[...new Set(document.getElementById('pFlavors').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))];
+ const details={product_id:String(savedId),flavors,image_ratio:imageRatio(document.getElementById('pImageRatio').value),image_fit:imageFit(document.getElementById('pImageFit').value)};
+ const {error}=await supabaseClient.from('lapodss_product_details_v1').upsert(details,{onConflict:'product_id'});
+ if(error){alert('O produto foi salvo, mas as opções novas não foram gravadas. Execute o SQL de configuração e salve novamente. '+error.message);return;}
+ clearProductForm();await refreshAll();
+}
+function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;const d=detailsFor(id);document.getElementById('editProductId').value=p.id;document.getElementById('productFormTitle').textContent='Editar produto';document.getElementById('pName').value=p.name;document.getElementById('pCategory').value=p.category_id||'';document.getElementById('pPrice').value=p.price;document.getElementById('pCost').value=p.cost_price;document.getElementById('pStock').value=p.stock;document.getElementById('pImage').value=p.image_url||'';document.getElementById('pFlavors').value=(Array.isArray(d.flavors)?d.flavors:[]).join('\n');document.getElementById('pImageRatio').value=imageRatio(d.image_ratio);document.getElementById('pImageFit').value=imageFit(d.image_fit);document.getElementById('pDescription').value=p.description||'';renderProductImagePreview();window.scrollTo({top:0,behavior:'smooth'});}
+function clearProductForm(){['editProductId','pName','pPrice','pCost','pImage','pDescription','pFlavors'].forEach(id=>document.getElementById(id).value='');document.getElementById('pStock').value='0';document.getElementById('pImageRatio').value='4 / 3';document.getElementById('pImageFit').value='cover';document.getElementById('productFormTitle').textContent='Adicionar produto';renderProductImagePreview();}
+async function deleteProduct(id){if(!confirm('Excluir este produto?'))return;const extra=await supabaseClient.from('lapodss_product_details_v1').delete().eq('product_id',String(id));if(extra.error&&!['42P01','PGRST205'].includes(extra.error.code)){alert(extra.error.message);return;}const {error}=await supabaseClient.from('products').delete().eq('id',id);if(error)alert(error.message);else await refreshAll();}
+async function saveCategory(){const name=document.getElementById('categoryName').value.trim();if(!name)return alert('Informe o nome da categoria.');const {error}=await supabaseClient.from('categories').insert({name});if(error)alert(error.message);else{document.getElementById('categoryName').value='';await refreshAll();}}
+async function deleteCategory(id){if(!confirm('Excluir esta categoria?'))return;const {error}=await supabaseClient.from('categories').delete().eq('id',id);if(error)alert(error.message);else await refreshAll();}
+function renderProductImagePreview(){const box=document.getElementById('pImagePreview');if(!box)return;const url=document.getElementById('pImage')?.value.trim();if(!url){box.classList.add('hidden');return;}const img=box.querySelector('img');img.src=url;img.style.aspectRatio=imageRatio(document.getElementById('pImageRatio')?.value);img.style.objectFit=imageFit(document.getElementById('pImageFit')?.value);box.classList.remove('hidden');}
+function addToCart(encodedId){const id=decodeURIComponent(encodedId),p=products.find(x=>String(x.id)===id);if(!p)return;const d=detailsFor(id),flavors=Array.isArray(d.flavors)?d.flavors:[],flavor=flavors.length?(document.getElementById('flavor-'+id)?.value||flavors[0]):'';const found=cart.find(x=>String(x.productId)===id&&x.flavor===flavor);if(found){if(found.quantity>=Number(p.stock||0))return alert('A quantidade disponível em estoque foi atingida.');found.quantity++;}else{if(Number(p.stock||0)<1)return alert('Este produto está indisponível.');cart.push({productId:id,flavor,quantity:1});}renderCart();}
+function renderCart(){const count=cart.reduce((n,x)=>n+x.quantity,0),countEl=document.getElementById('cartCount');if(countEl)countEl.textContent=count;const el=document.getElementById('cartItems');if(!el)return;const valid=cart.map(x=>({...x,product:products.find(p=>String(p.id)===String(x.productId))})).filter(x=>x.product&&x.product.active!==false);cart=valid.map(({product,...x})=>x);const total=valid.reduce((sum,x)=>sum+Number(x.product.price)*x.quantity,0);document.getElementById('cartTotal').textContent=money(total);el.innerHTML=valid.length?valid.map((x,i)=>'<div class="cart-line"><div><strong>'+esc(x.product.name)+'</strong><small>'+(x.flavor?'Sabor: '+esc(x.flavor)+' · ':'')+money(x.product.price)+' cada</small><div class="cart-controls"><button onclick="changeCartQuantity('+i+',-1)" aria-label="Diminuir quantidade">−</button><span>'+x.quantity+'</span><button onclick="changeCartQuantity('+i+',1)" aria-label="Aumentar quantidade">+</button><button onclick="removeCartItem('+i+')">Remover</button></div></div><strong>'+money(Number(x.product.price)*x.quantity)+'</strong></div>').join(''):'<div class="cart-empty">Seu carrinho está vazio.</div>';const checkout=document.querySelector('.cart-panel .primary');if(checkout)checkout.disabled=!valid.length;}
+function changeCartQuantity(index,delta){const item=cart[index],p=item&&products.find(x=>String(x.id)===String(item.productId));if(!item||!p)return;const next=item.quantity+delta;if(next<1){cart.splice(index,1);}else if(next>Number(p.stock||0)){alert('A quantidade disponível em estoque foi atingida.');}else item.quantity=next;renderCart();}
+function removeCartItem(index){cart.splice(index,1);renderCart();}
+function openCart(){document.getElementById('cartOverlay').classList.add('open');document.getElementById('cartOverlay').setAttribute('aria-hidden','false');}
+function closeCart(){document.getElementById('cartOverlay').classList.remove('open');document.getElementById('cartOverlay').setAttribute('aria-hidden','true');}
+async function saveSettings(){const raw=document.getElementById('whatsappNumber').value.trim(),number=raw.replace(/\D/g,''),message=document.getElementById('whatsappMessage').value.trim()||DEFAULT_ORDER_MESSAGE;if(number.length<10)return alert('Informe o WhatsApp com código do país e DDD.');const rows=[{setting_key:'whatsapp_number',setting_value:number},{setting_key:'whatsapp_message',setting_value:message}];const {error}=await supabaseClient.from('lapodss_store_settings_v1').upsert(rows,{onConflict:'setting_key'});if(error)return alert('Não foi possível salvar. Execute o SQL de configuração. '+error.message);storeSettings.whatsapp_number=number;storeSettings.whatsapp_message=message;alert('Configurações salvas.');}
+function checkoutWhatsApp(){if(!cart.length)return alert('Seu carrinho está vazio.');const number=String(storeSettings.whatsapp_number||'').replace(/\D/g,'');if(number.length<10)return alert('A loja ainda não configurou o número do WhatsApp.');const lines=cart.map(x=>{const p=products.find(y=>String(y.id)===String(x.productId));return p?'• '+p.name+(x.flavor?' — sabor: '+x.flavor:'')+' × '+x.quantity+': '+money(Number(p.price)*x.quantity):'';}).filter(Boolean).join('\n');const names=cart.map(x=>products.find(y=>String(y.id)===String(x.productId))?.name).filter(Boolean).join(', '),flavors=cart.map(x=>x.flavor||'Sem sabor').join(', '),total=cart.reduce((sum,x)=>sum+Number(products.find(y=>String(y.id)===String(x.productId))?.price||0)*x.quantity,0),template=storeSettings.whatsapp_message||DEFAULT_ORDER_MESSAGE;let message=template.replace(/\{(produtos|itens|produto|sabor|valor_final|total)\}/gi,(_,key)=>({produtos:lines,itens:lines,produto:names,sabor:flavors,valor_final:money(total),total:money(total)}[key.toLowerCase()]));if(!/\{(produtos|itens)\}/i.test(template))message+='\n'+lines;if(!/\{(valor_final|total)\}/i.test(template))message+='\nValor final: '+money(total);window.open('https://wa.me/'+number+'?text='+encodeURIComponent(message),'_blank','noopener');}
+function fillSalePrice(){const p=products.find(x=>x.id===document.getElementById('saleProduct').value);document.getElementById('salePrice').value=p?.price??'';}
+async function registerSale(){
+ const p=products.find(x=>x.id===document.getElementById('saleProduct').value),qty=Number(document.getElementById('saleQty').value),price=Number(document.getElementById('salePrice').value);
+ if(!p||!Number.isInteger(qty)||qty<1||price<0)return alert('Confira produto, quantidade e preço.');
+ if(qty>p.stock)return alert('Estoque insuficiente.');
+ const {error}=await supabaseClient.rpc('register_sale',{p_product_id:p.id,p_quantity:qty,p_unit_price:price,p_note:document.getElementById('saleNote').value.trim()});
+ if(error){alert('Não foi possível registrar: '+error.message);return;}
+ document.getElementById('saleQty').value='1';document.getElementById('saleNote').value='';await refreshAll();alert('Venda registrada com sucesso.');
+}
+async function saveExpense(){
+ const payload={description:document.getElementById('expenseDescription').value.trim(),category:document.getElementById('expenseCategory').value.trim()||null,amount:Number(document.getElementById('expenseAmount').value),expense_date:document.getElementById('expenseDate').value||new Date().toISOString().slice(0,10)};
+ if(!payload.description||payload.amount<=0)return alert('Informe descrição e valor válido.');
+ const {error}=await supabaseClient.from('expenses').insert(payload);if(error)alert(error.message);else{['expenseDescription','expenseCategory','expenseAmount'].forEach(id=>document.getElementById(id).value='');await refreshAll();}
+}
+</script>
 </body>
 </html>
