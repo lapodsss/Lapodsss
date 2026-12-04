@@ -110,6 +110,23 @@ footer{padding:28px 20px;text-align:center;border-top:1px solid var(--line);colo
           <div class="field full"><label>Descrição</label><textarea id="pDescription"></textarea></div>
           <div class="field full"><label>Prévia da foto</label><div id="pImagePreview" class="admin-image-preview hidden"><img alt="Prévia da foto do produto"></div></div>
         </div><div class="actions"><button class="btn purple" onclick="saveProduct()">Salvar produto</button><button class="btn" onclick="clearProductForm()">Limpar</button></div></div>
+        <div class="panel" id="bulkProductsPanel">
+          <h3>Cadastro de produtos em massa</h3>
+          <p class="muted" style="margin:8px 0 14px">Baixe a planilha modelo, preencha uma linha para cada produto e importe o arquivo CSV. Categorias novas serão criadas automaticamente.</p>
+          <div class="actions" style="margin-bottom:14px">
+            <button class="btn purple" onclick="downloadProductsTemplate()">Baixar planilha modelo</button>
+            <label class="btn" for="bulkProductsFile">Selecionar planilha CSV</label>
+            <input id="bulkProductsFile" type="file" accept=".csv,text/csv" style="display:none" onchange="importProductsCSV(this)">
+          </div>
+          <div class="flavor-note" style="line-height:1.7">
+            <b>Como preencher:</b><br>
+            • <b>Categoria:</b> escreva o nome da categoria em cada linha (ex.: Pods, Geladinhos, Acessórios). Pode usar várias categorias diferentes; se não existir, ela será criada. Cada produto recebe uma categoria.<br>
+            • <b>Sabores:</b> coloque todos na mesma célula separados por barra vertical <b>|</b> (ex.: Chocolate | Morango | Ninho com Nutella). Não precisa criar uma linha por sabor.<br>
+            • <b>Imagem_URL:</b> cole um link público da imagem ou deixe em branco.<br>
+            • Salve/exporte como <b>CSV UTF-8</b> antes de importar. Não altere os títulos da primeira linha.
+          </div>
+          <p id="bulkProductsStatus" class="muted" style="margin-top:12px" aria-live="polite"></p>
+        </div>
         <div class="panel"><h3>Catálogo cadastrado</h3><div class="table-wrap"><table><thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Custo</th><th>Estoque</th><th>Ações</th></tr></thead><tbody id="productsTable"><tr><td colspan="6">Carregando...</td></tr></tbody></table></div></div>
       </div>
       <div id="tab-categories" class="admin-section">
@@ -259,6 +276,60 @@ function renderReports(){
 }function populateSelects(){
  const opts='<option value="">Sem categoria</option>'+categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');document.getElementById('pCategory').innerHTML=opts;
  document.getElementById('saleProduct').innerHTML='<option value="">Selecione um produto</option>'+products.map(p=>`<option value="${p.id}">${esc(p.name)} (estoque: ${p.stock})</option>`).join('');
+}
+function downloadProductsTemplate(){
+ const rows=[
+  ['Nome','Categoria','Preco','Custo','Estoque','Imagem_URL','Sabores','Descricao'],
+  ['Geladinho Gourmet','Geladinhos','8,00','3,00','20','','Chocolate | Morango | Ninho com Nutella','Geladinho cremoso artesanal'],
+  ['Pod Exemplo','Pods','45,00','28,00','10','https://exemplo.com/imagem.jpg','','Produto de exemplo']
+ ];
+ const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='modelo_produtos_lapodss.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+function parseProductsCSV(text){
+ const first=(text.split(/\r?\n/,1)[0]||'');
+ const delimiter=(first.match(/;/g)||[]).length>=(first.match(/,/g)||[]).length?';':',';
+ const rows=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}
+ else if(c===delimiter&&!quoted){row.push(cell);cell='';}
+ else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell='';}
+ else cell+=c;}
+ row.push(cell);if(row.some(v=>v.trim()))rows.push(row);
+ if(!rows.length)return [];
+ const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/[\s-]+/g,'_');
+ const headers=rows.shift().map(norm);
+ const aliases={nome:'name',produto:'name',name:'name',categoria:'category',category:'category',preco:'price',preco_de_venda:'price',price:'price',custo:'cost_price',cost:'cost_price',cost_price:'cost_price',estoque:'stock',stock:'stock',imagem_url:'image_url',imagem:'image_url',image_url:'image_url',sabores:'flavors',flavors:'flavors',descricao:'description',description:'description'};
+ return rows.map(r=>{const o={};headers.forEach((h,i)=>{const k=aliases[h];if(k)o[k]=(r[i]||'').trim();});return o;}).filter(o=>o.name);
+}
+async function importProductsCSV(input){
+ const status=document.getElementById('bulkProductsStatus'),file=input.files?.[0];if(!file)return;
+ try{
+  status.textContent='Lendo planilha...';
+  const parsed=parseProductsCSV((await file.text()).replace(/^\uFEFF/,''));
+  if(!parsed.length){status.textContent='Nenhum produto encontrado. Confira o modelo e os títulos das colunas.';return;}
+  const toNumber=(v,def=0)=>{const n=Number(String(v??'').trim().replace(/\s/g,'').replace(/\.(?=.*[,])/g,'').replace(',','.'));return Number.isFinite(n)?n:def;};
+  const bad=parsed.filter(p=>!p.name||toNumber(p.price,-1)<0||toNumber(p.cost_price,-1)<0||toNumber(p.stock,-1)<0);
+  if(bad.length){status.textContent=`Importação cancelada: ${bad.length} linha(s) com preço, custo ou estoque inválido. Corrija a planilha e tente novamente.`;return;}
+  if(!confirm(`Importar ${parsed.length} produto(s)? Categorias inexistentes serão criadas automaticamente.`))return;
+  status.textContent='Preparando categorias...';
+  const categoryMap=new Map(categories.map(c=>[c.name.trim().toLocaleLowerCase('pt-BR'),c.id]));
+  const names=[...new Set(parsed.map(p=>p.category?.trim()).filter(Boolean))];
+  for(const name of names){const key=name.toLocaleLowerCase('pt-BR');if(!categoryMap.has(key)){const {data,error}=await supabaseClient.from('categories').insert({name}).select('id').single();if(error)throw new Error(`Categoria "${name}": ${error.message}`);categoryMap.set(key,data.id);}}
+  let ok=0,errors=[];
+  for(let i=0;i<parsed.length;i++){
+   const p=parsed[i],payload={name:p.name,category_id:p.category?categoryMap.get(p.category.toLocaleLowerCase('pt-BR'))||null:null,price:toNumber(p.price),cost_price:toNumber(p.cost_price),stock:toNumber(p.stock),image_url:p.image_url||null,description:p.description||'',active:true};
+   const {data,error}=await supabaseClient.from('products').insert(payload).select('id').single();
+   if(error){errors.push(`${p.name}: ${error.message}`);continue;}
+   const flavors=[...new Set(String(p.flavors||'').split('|').map(x=>x.trim()).filter(Boolean))];
+   const {error:detailError}=await supabaseClient.from('lapodss_product_details_v1').upsert({product_id:String(data.id),flavors,image_ratio:'4 / 3',image_fit:'cover'},{onConflict:'product_id'});
+   if(detailError)errors.push(`${p.name} (sabores): ${detailError.message}`);else ok++;
+   status.textContent=`Importando ${i+1}/${parsed.length}...`;
+  }
+  await refreshAll();
+  status.textContent=`Concluído: ${ok} produto(s) importado(s) de ${parsed.length}.${errors.length?' Atenção: '+errors.join(' | '):''}`;
+ }catch(e){status.textContent='Erro na importação: '+(e?.message||e);}
+ finally{input.value='';}
 }
 async function saveProduct(){
  const id=document.getElementById('editProductId').value,payload={name:document.getElementById('pName').value.trim(),category_id:document.getElementById('pCategory').value||null,price:Number(document.getElementById('pPrice').value),cost_price:Number(document.getElementById('pCost').value),stock:Number(document.getElementById('pStock').value),image_url:document.getElementById('pImage').value.trim()||null,description:document.getElementById('pDescription').value.trim(),active:true};
